@@ -16,7 +16,6 @@ interface AnomalyData {
 export default function UniversalSimulation() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [activeAnomaly, setActiveAnomaly] = useState<AnomalyData | null>(null);
-  const simSpeed = 1;
 
   // --- DADOS DAS ANOMALIAS (GLITCHES DO UNIVERSO) ---
   const ANOMALIES_DATA = [
@@ -250,7 +249,7 @@ export default function UniversalSimulation() {
     
     const animate = () => {
         animationId = requestAnimationFrame(animate);
-        time += 0.005 * simSpeed;
+        time += 0.005;
 
         // Rotação Cósmica (O universo gira lentamente)
         cosmicWeb.rotation.y = time * 0.5;
@@ -309,6 +308,39 @@ export default function UniversalSimulation() {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationId);
+      
+      // Dispose Three.js resources
+      galaxyGeo.dispose();
+      galaxyMat.dispose();
+      wireGeo.dispose();
+      wireMat.dispose();
+      
+      anomalyMeshes.forEach(mesh => {
+        if (mesh instanceof THREE.Mesh || mesh instanceof THREE.Points) {
+          mesh.geometry.dispose();
+          if (Array.isArray(mesh.material)) {
+            mesh.material.forEach(m => m.dispose());
+          } else {
+            mesh.material.dispose();
+          }
+        }
+        // Dispose children
+        mesh.traverse((child) => {
+          if (child instanceof THREE.Mesh || child instanceof THREE.Points) {
+            child.geometry.dispose();
+            if (Array.isArray(child.material)) {
+              child.material.forEach(m => m.dispose());
+            } else {
+              child.material.dispose();
+            }
+          }
+        });
+      });
+      
+      renderer.dispose();
+      if (mountRef.current && renderer.domElement.parentNode === mountRef.current) {
+        mountRef.current.removeChild(renderer.domElement);
+      }
     };
   };
 
@@ -338,16 +370,16 @@ export default function UniversalSimulation() {
       {/* PAINEL DE DADOS DA ANOMALIA (DIREITA) */}
       <div className={`absolute top-1/2 right-10 transform -translate-y-1/2 w-80 transition-all duration-300 ${activeAnomaly ? 'translate-x-0 opacity-100' : 'translate-x-20 opacity-0'}`}>
         {activeAnomaly && (
-            <div className="bg-slate-900/90 border-l-4 p-6 backdrop-blur-xl shadow-2xl border-white/10" style={{ borderLeftColor: '#' + activeAnomaly.color.toString(16) }}>
+            <div className="bg-slate-900/90 border-l-4 p-6 backdrop-blur-xl shadow-2xl border-white/10" style={{ borderLeftColor: '#' + activeAnomaly.color.toString(16).padStart(6, '0') }}>
                 <div className="flex justify-between items-start mb-4">
-                    <AlertOctagon className="animate-bounce" size={24} color={'#' + activeAnomaly.color.toString(16)} />
+                    <AlertOctagon className="animate-bounce" size={24} color={'#' + activeAnomaly.color.toString(16).padStart(6, '0')} />
                     <span className="text-[10px] text-slate-400 tracking-widest border border-slate-700 px-2 py-0.5 rounded">
                         GLITCH DETECTADO
                     </span>
                 </div>
                 
                 <h2 className="text-2xl font-black text-white leading-tight mb-1">{activeAnomaly.name}</h2>
-                <div className="text-sm font-bold mb-4" style={{ color: '#' + activeAnomaly.color.toString(16) }}>
+                <div className="text-sm font-bold mb-4" style={{ color: '#' + activeAnomaly.color.toString(16).padStart(6, '0') }}>
                     TAMANHO: {activeAnomaly.size}
                 </div>
                 
