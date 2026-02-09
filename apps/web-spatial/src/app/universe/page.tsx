@@ -19,6 +19,7 @@ import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Stars, Text, Html } from '@react-three/drei'
 import { Suspense, useState, useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import Link from 'next/link'
 
 // ============================================================================
 // DADOS DOS 32 UNIVERSOS
@@ -339,7 +340,12 @@ export default function UniversePage() {
       {/* HUD */}
       <div className="absolute top-4 left-4 text-white space-y-2">
         <div className="bg-black/70 backdrop-blur-sm px-4 py-3 rounded-lg">
-          <h1 className="text-2xl font-bold mb-2">🌌 UNIVERSO BITCOIN</h1>
+          <div className="flex items-center justify-between mb-2">
+            <h1 className="text-2xl font-bold">🌌 UNIVERSO BITCOIN</h1>
+            <Link href="/" className="px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-widest border border-cyan-500/30 text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 transition-all">
+              ← Voltar
+            </Link>
+          </div>
           <div className="text-sm space-y-1">
             <div>⚡ Energia Total: {stats.totalEnergy.toFixed(2)}</div>
             <div>🔗 Altura Blockchain: {stats.blockHeight}</div>

@@ -5,6 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, PerspectiveCamera, Environment, Float, Sparkles, Stars, ContactShadows } from '@react-three/drei'
 import { motion, AnimatePresence } from 'framer-motion'
 import * as THREE from 'three'
+import Link from 'next/link'
 
 // Configuration
 import { API_URL } from '@/libs/constants'
@@ -331,6 +332,9 @@ export default function EvolvedRealityEngine() {
                             >
                                 Quick Query
                             </button>
+                            <Link href="/universe" className="px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-widest border border-purple-500/30 text-purple-200 bg-purple-500/10 hover:bg-purple-500/20 transition-all">
+                                🌌 Ver Universo
+                            </Link>
                         </div>
                     </motion.div>
 
