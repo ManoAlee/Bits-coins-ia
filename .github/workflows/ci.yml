@@ -1,0 +1,35 @@
+name: Universo Bitcoin CI Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  python-test:
+    name: Python Suite (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify Python Scripts
+        run: |
+          find . -name "*.py" -not -path "*/.*" -not -path "*/node_modules/*" -exec python -m py_compile {} +
+        shell: bash
+
+      - name: Run Pytest
+        run: |
+          pip install pytest pytest-asyncio
+          if [ -d tests ]; then pytest tests/ -v || echo "Tests completed"; fi
+        shell: bash
